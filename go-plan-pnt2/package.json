@@ -12,7 +12,9 @@
     "lint:oxlint": "oxlint .",
     "lint:eslint": "eslint . --cache",
     "check": "run-s lint test:unit build",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "icons:pwa": "node scripts/generate-pwa-icons.mjs",
+    "test:pwa": "npm run build && playwright test"
   },
   "dependencies": {
     "pinia": "^4.0.3",
@@ -21,6 +23,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitest/eslint-plugin": "^1.6.27",
     "@vue/test-utils": "^2.5.0",
@@ -34,6 +38,7 @@
     "oxlint": "~1.82.0",
     "prettier": "3.9.6",
     "vite": "^8.2.2",
+    "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vitest": "^4.1.11",
     "vue-eslint-parser": "^10.4.1"

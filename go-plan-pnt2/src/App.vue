@@ -1,4 +1,5 @@
 <script setup>
+import PwaControls from '@/components/pwa/PwaControls.vue'
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import logoBlanco from '@/assets/logo-blanco.svg'
@@ -29,6 +30,7 @@ const esAdministrador = computed(() => authStore.isAdmin)
 
 <template>
   <div class="app-layout">
+    <PwaControls />
     <!-- Oculta cabecera en vistas de login/registro -->
     <header v-if="!route.meta.acceso" class="app-header cabecera">
       <div class="header-contenedor">
@@ -280,3 +282,4 @@ const esAdministrador = computed(() => authStore.isAdmin)
   background: var(--color-background-soft, #f8fafc);
 }
 </style>
+

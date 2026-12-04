@@ -1,3 +1,4 @@
+import { goPlanPWA } from './pwa.config.js'
 import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [vue(), ...(mode === 'development' ? [vueDevTools()] : [])],
+    plugins: [vue(), goPlanPWA(), ...(mode === 'development' ? [vueDevTools()] : [])],
     server: { proxy, headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' } },
     preview: { proxy, headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' } },
     resolve: {

@@ -177,3 +177,59 @@ defecto). Cambiar el país limpia provincia y ciudad; cambiar la provincia limpi
 la ciudad. Al editar se conserva y precarga la ubicación existente, y se envían
 los códigos y nombres de la nueva selección. Las consultas incluyen carga,
 reintento y protección frente a respuestas tardías de otra selección.
+
+## GoPlan como PWA
+
+La versión compilada incluye `manifest.webmanifest`, iconos PNG y `sw.js`.
+En navegadores compatibles aparece **Instalar GoPlan** cuando el navegador ofrece
+la instalación. En iPhone/iPad se muestran las instrucciones de Safari: Compartir
+→ Agregar a inicio. El botón se oculta si la aplicación ya está instalada.
+
+El service worker almacena únicamente archivos estáticos del build. Nunca guarda
+respuestas de `/api`, sesiones, reservas ni fotos remotas. Después de una primera
+visita con conexión se puede abrir la interfaz sin internet; un aviso explica que
+iniciar sesión y operar con el backend requiere conexión. Las rutas protegidas
+mantienen la validación de sesión. No hay sincronización ni reservas offline.
+
+Las actualizaciones se anuncian con **Actualizar / Más tarde**. La aplicación no
+recarga un formulario hasta que el usuario confirma Actualizar. El registro del
+service worker está deshabilitado en `npm run dev`; probarlo con build y preview.
+
+### Publicar en Netlify
+
+1. Subir los cambios del frontend, incluyendo `package-lock.json`, `netlify.toml`
+   y los iconos de `public/`.
+2. La base debe ser la carpeta del frontend que contiene `package.json` y
+   `netlify.toml` (por ejemplo `go-plan-pnt2`; si ya es la raíz del repo, dejar vacía).
+3. Comando de build: `npm run build`. Carpeta a publicar: `dist`. Node 22 está
+   configurado en `netlify.toml`. Instalar también las devDependencies del build;
+   no usar `npm ci --omit=dev`.
+4. El archivo configura primero el proxy `/api/*` hacia Render y después el
+   fallback de Vue Router. No colocar otro fallback `/*` antes del proxy.
+   Configura también el tipo del manifiesto y evita cachear el service worker.
+5. Usar el dominio HTTPS de producción `https://goplanort.netlify.app`.
+   En Render, mantener `APP_ORIGIN=https://goplanort.netlify.app`. Las variables
+   `API_PROXY_TARGET` y `API_PROXY_ORIGIN` solo configuran el proxy local de Vite;
+   el proxy publicado lo define `netlify.toml`. No subir secretos al frontend.
+6. Volver a desplegar. Si se mantiene el mismo dominio, no hacen falta cambios
+   de OAuth por convertir la web en PWA. Si cambia el dominio, actualizar el
+   origen autorizado en Google Cloud y APP_ORIGIN en Render.
+
+Verificación posterior: abrir `/manifest.webmanifest` (JSON) y `/sw.js`
+(JavaScript), instalar en un dispositivo, iniciar sesión por contraseña y Google,
+cerrar sesión, recargar una ruta interna y probar el aviso al perder conexión.
+La confirmación real de Google y la instalación en un teléfono se prueban en el
+dominio publicado. El backend de Render debe seguir disponible para las operaciones.
+
+### Pruebas locales de la PWA
+
+- `npm run icons:pwa`: regenera los iconos a partir del logo SVG existente.
+- `npm run check`: lint, pruebas unitarias y build.
+- `npm run build` y `npm run preview`: prueba manual en localhost.
+- `npm run test:pwa`: compila y ejecuta pruebas de navegador en Edge instalado.
+  El servidor de esas pruebas usa exclusivamente respuestas ficticias locales,
+  sin contactar Render ni guardar datos reales. Comprueba requisitos de instalación,
+  navegación offline, exclusión de la API de la caché y actualización confirmada.
+
+Las pruebas usan un contexto privado de navegador y no instalan la aplicación
+realmente en el sistema; la instalación final se confirma desde el dominio HTTPS.

@@ -1,5 +1,7 @@
 // Cliente HTTP compartido. /api se conecta a Render mediante el proxy de Vite.
 export default async function api(ruta, opciones = {}) {
+  if (!navigator.onLine)
+    throw new Error('Estás sin conexión. Volvé a intentarlo cuando tengas internet.')
   let respuesta
   try {
     respuesta = await fetch(`/api${ruta}`, { credentials: 'include', ...opciones })
